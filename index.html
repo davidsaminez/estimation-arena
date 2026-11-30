@@ -16,7 +16,7 @@
 :root{
   --bg:#f3f0ff; --surface:#ffffff; --surface2:#f6f4ff; --ink:#1b1736; --muted:#5f5a80; --line:#dfdaf3;
   --accent:#5b2bff; --accent-ink:#ffffff; --accent2:#ff3d9a;
-  --stage1:#ffffff; --stage2:#d6ccff;
+  --stage1:#ebe7f8; --stage2:#cbc1ee;
   --t0:#ff3b3b; --t1:#00c853; --t2:#ffc400; --t3:#2f7bff;
   --good:#0a9b55; --goodbg:#dbf7e8; --warn:#c25700; --warnbg:#fff0d4; --bad:#e0234e; --badbg:#ffe1e8;
   --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
@@ -679,7 +679,7 @@ function yardTexture(s){
   const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=Math.min(8,B3.r.capabilities.getMaxAnisotropy());
   const hex=t?t.color:"#c9c3e3";
   const draw=img=>{
-    const gr=x.createRadialGradient(512,512,60,512,512,740);gr.addColorStop(0,"#ffffff");gr.addColorStop(1,mixHex(hex,"#ffffff",.5));x.fillStyle=gr;x.fillRect(0,0,1024,1024);
+    const gr=x.createRadialGradient(512,512,60,512,512,740);gr.addColorStop(0,"#f4f2f8");gr.addColorStop(1,mixHex(hex,"#f4f2f8",.52));x.fillStyle=gr;x.fillRect(0,0,1024,1024);
     x.fillStyle=mixHex(hex,"#ffffff",.25);for(let a=0;a<40;a++){const g=a/40*Math.PI*2;x.beginPath();x.arc(512+Math.cos(g)*205,512+Math.sin(g)*205,7,0,7);x.fill()}
     x.textAlign="center";x.textBaseline="middle";
     if(!t){x.fillStyle="#8f88b5";x.font='800 120px "Baloo 2", sans-serif';x.fillText("LIVRE",512,520);tex.needsUpdate=true;return}
@@ -702,12 +702,12 @@ function b3init(){
   r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   r.domElement.className="stagecanvas";stage.prepend(r.domElement);
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,200);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x9b8fd6,.72));
-  const sun=new THREE.DirectionalLight(0xffffff,.95);sun.position.set(8,22,9);sun.castShadow=true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8f85c4,.56));
+  const sun=new THREE.DirectionalLight(0xfff6ea,.74);sun.position.set(8,22,9);sun.castShadow=true;
   const ms=innerWidth<700?1024:2048;sun.shadow.mapSize.set(ms,ms);
   Object.assign(sun.shadow.camera,{left:-12.5,right:12.5,top:12.5,bottom:-12.5,near:2,far:60});sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);
-  const fill=new THREE.DirectionalLight(0xd8e0ff,.32);fill.position.set(-12,9,-8);scene.add(fill);
+  const fill=new THREE.DirectionalLight(0xd8e0ff,.2);fill.position.set(-12,9,-8);scene.add(fill);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.ShadowMaterial({opacity:.22}));ground.rotation.x=-Math.PI/2;ground.position.y=-.5;ground.receiveShadow=true;scene.add(ground);
   Object.assign(B3,{r,scene,cam,on:true,ray:new THREE.Raycaster(),ndc:new THREE.Vector2()});
   TEX={w:iconTex("w"),g:iconTex("g"),q:iconTex("q"),wood:woodTexture()};
@@ -737,10 +737,10 @@ function b3loop(now){
   if(!$("stage").offsetParent)return;
   B3.theta+=(B3.thetaT-B3.theta)*.08;B3.phi+=(B3.phiT-B3.phi)*.12;
   const asp=B3.cam.aspect||1,d=30.5/Math.min(1,asp*1.02),cam=B3.cam;
-  cam.position.set(d*Math.sin(B3.phi)*Math.sin(B3.theta),d*Math.cos(B3.phi),d*Math.sin(B3.phi)*Math.cos(B3.theta));cam.lookAt(0,-.6,0);
+  cam.position.set(d*Math.sin(B3.phi)*Math.sin(B3.theta),d*Math.cos(B3.phi),d*Math.sin(B3.phi)*Math.cos(B3.theta));cam.lookAt(Math.sin(B3.theta)*1.4,-.6,Math.cos(B3.theta)*1.4);
   const tt=now/1000;
   for(const key in B3.objs){const o=B3.objs[key],sel=B3.sel.has(key);o.rotation.y=B3.theta;o.userData.lift.position.y=sel?.1+Math.sin(tt*5+o.userData.ph)*.08:0;o.userData.ring.visible=sel;if(sel)o.userData.ring.material.opacity=.5+.4*Math.sin(tt*5)}
-  B3.baseMats.forEach((m,i)=>{if(m)m.emissiveIntensity=i===B3.hl?.16+.12*Math.sin(tt*3):0});
+  B3.baseMats.forEach((m,i)=>{if(m)m.emissiveIntensity=i===B3.hl?.08+.06*Math.sin(tt*3):0});
   B3.r.render(B3.scene,cam);
 }
 function b3build(){
@@ -752,28 +752,28 @@ function b3build(){
   const outer=rrPath(new THREE.Shape(),16.9,16.9,.9);outer.holes.push(rrPath(new THREE.Path(),15.3,15.3,.35));
   const fg=new THREE.ExtrudeGeometry(outer,{depth:.5,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:3,curveSegments:10});fg.rotateX(-Math.PI/2);
   const frame=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:TEX.wood,roughness:.5}));frame.position.y=-.44;frame.castShadow=true;frame.receiveShadow=true;g.add(frame);
-  const plate=new THREE.Mesh(new THREE.BoxGeometry(15.32,.5,15.32),std("#fffaf3",.6));plate.position.y=PLATE_TOP-.25;plate.receiveShadow=true;g.add(plate);
-  const mats={},tm=hex=>mats[hex]||(mats[hex]=std(hex,.32));
-  const decMat={w:new THREE.MeshStandardMaterial({map:TEX.w,transparent:true,roughness:.4,depthWrite:false}),g:new THREE.MeshStandardMaterial({map:TEX.g,transparent:true,roughness:.4,depthWrite:false}),q:new THREE.MeshStandardMaterial({map:TEX.q,transparent:true,roughness:.4,depthWrite:false})};
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(15.32,.5,15.32),std("#e9e3d6",.8));plate.position.y=PLATE_TOP-.25;plate.receiveShadow=true;g.add(plate);
+  const mats={},tm=hex=>mats[hex]||(mats[hex]=std(hex,.62));
+  const decMat={w:new THREE.MeshStandardMaterial({map:TEX.w,transparent:true,roughness:.7,depthWrite:false}),g:new THREE.MeshStandardMaterial({map:TEX.g,transparent:true,roughness:.7,depthWrite:false}),q:new THREE.MeshStandardMaterial({map:TEX.q,transparent:true,roughness:.7,depthWrite:false})};
   const tile=(r,c,hex,dec)=>{const m=new THREE.Mesh(TILEG,tm(hex));m.position.set(c-7,PLATE_TOP,r-7);m.receiveShadow=true;m.castShadow=true;g.add(m);
     if(dec){const d=new THREE.Mesh(DECALG,decMat[dec]);d.rotation.x=-Math.PI/2;d.position.set(c-7,TILE_TOP+.004,r-7);g.add(d)}};
-  TRACK.forEach(([r,c],i)=>{const st=START.indexOf(i);if(st>=0)tile(r,c,slotColor(st)||MUTED,"w");else if(EVENT_CELLS.has(i))tile(r,c,"#ff9f1c","q");else tile(r,c,"#ffffff",SAFE.has(i)?"g":null)});
+  TRACK.forEach(([r,c],i)=>{const st=START.indexOf(i);if(st>=0)tile(r,c,slotColor(st)||MUTED,"w");else if(EVENT_CELLS.has(i))tile(r,c,"#ff9f1c","q");else tile(r,c,"#efedf5",SAFE.has(i)?"g":null)});
   HOME.forEach((arr,s)=>{const hex=slotColor(s)?mixHex(slotColor(s),"#ffffff",.2):MUTED;arr.forEach(([r,c])=>tile(r,c,hex,null))});
   for(let s=0;s<4;s++){
     const hex=slotColor(s)||MUTED,[bx,bz]=BASEC[s];
-    const bm=std(hex,.28);bm.emissive=col(hex);bm.emissiveIntensity=0;B3.baseMats[s]=slotColor(s)?bm:null;
+    const bm=std(hex,.58);bm.emissive=col(hex);bm.emissiveIntensity=0;B3.baseMats[s]=slotColor(s)?bm:null;
     const base=new THREE.Mesh(BASEG,bm);base.position.set(bx,PLATE_TOP,bz);base.castShadow=true;base.receiveShadow=true;g.add(base);
-    const yard=new THREE.Mesh(YARDG,std("#ffffff",.5));yard.position.set(bx,PLATE_TOP+.22,bz);yard.receiveShadow=true;g.add(yard);
+    const yard=new THREE.Mesh(YARDG,std("#f1eff6",.75));yard.position.set(bx,PLATE_TOP+.22,bz);yard.receiveShadow=true;g.add(yard);
     const dg=new THREE.Group();dg.position.set(bx,.383,bz);dg.rotation.y=THETA[s];g.add(dg);
     const tex=yardTexture(s);B3.yardTex.push(tex);
-    const dec=new THREE.Mesh(new THREE.PlaneGeometry(4.24,4.24),new THREE.MeshStandardMaterial({map:tex,roughness:.55}));dec.rotation.x=-Math.PI/2;dec.receiveShadow=true;dg.add(dec);
-    PADS.forEach(([ox,oz])=>{const pad=new THREE.Mesh(geo().cy,std(slotColor(s)?mixHex(hex,"#ffffff",.3):MUTED,.3));pad.scale.set(.54,.06,.54);pad.position.set(bx+ox,.383+.03,bz+oz);pad.castShadow=true;pad.receiveShadow=true;g.add(pad)});
+    const dec=new THREE.Mesh(new THREE.PlaneGeometry(4.24,4.24),new THREE.MeshStandardMaterial({map:tex,roughness:.8}));dec.rotation.x=-Math.PI/2;dec.receiveShadow=true;dg.add(dec);
+    PADS.forEach(([ox,oz])=>{const pad=new THREE.Mesh(geo().cy,std(slotColor(s)?mixHex(hex,"#ffffff",.3):MUTED,.6));pad.scale.set(.54,.06,.54);pad.position.set(bx+ox,.383+.03,bz+oz);pad.castShadow=true;pad.receiveShadow=true;g.add(pad)});
   }
   const tri={0:[[-1.5,-1.5],[-1.5,1.5]],1:[[-1.5,-1.5],[1.5,-1.5]],2:[[1.5,-1.5],[1.5,1.5]],3:[[-1.5,1.5],[1.5,1.5]]};
   for(let s=0;s<4;s++){const [a,b]=tri[s],sh=new THREE.Shape();sh.moveTo(a[0],-a[1]);sh.lineTo(b[0],-b[1]);sh.lineTo(0,0);sh.lineTo(a[0],-a[1]);
     const tg=new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2});tg.rotateX(-Math.PI/2);
-    const m=new THREE.Mesh(tg,std(slotColor(s)||MUTED,.28));m.position.y=PLATE_TOP+.02;m.castShadow=true;m.receiveShadow=true;g.add(m)}
-  const gold=new THREE.MeshStandardMaterial({color:col("#ffc83d"),metalness:.45,roughness:.25,emissive:col("#5a3a00"),emissiveIntensity:.35,side:THREE.DoubleSide});
+    const m=new THREE.Mesh(tg,std(slotColor(s)||MUTED,.58));m.position.y=PLATE_TOP+.02;m.castShadow=true;m.receiveShadow=true;g.add(m)}
+  const gold=new THREE.MeshStandardMaterial({color:col("#ffc83d"),metalness:.45,roughness:.35,emissive:col("#5a3a00"),emissiveIntensity:.18,side:THREE.DoubleSide});
   const prof=[[0,0],[.3,0],[.3,.05],[.1,.09],[.07,.28],[.09,.33],[.26,.42],[.32,.62],[.33,.72],[.3,.72],[.27,.6],[0,.5]].map(p=>new THREE.Vector2(p[0],p[1]));
   const cup=new THREE.Group();const lathe=new THREE.Mesh(new THREE.LatheGeometry(prof,40),gold);cup.add(lathe);
   [-1,1].forEach(sx=>{const h=torus(.1,.022,gold,[sx*.34,.58,0],[0,0,0]);cup.add(h)});
