@@ -30,6 +30,13 @@ O tabuleiro é 3D, com luz, sombras e peças em relevo. Dá para girar arrastand
 - **Casas ★:** são seguras, ninguém é capturado nelas.
 - **Centro:** cada pino que chega vale +10 pontos. Não é preciso tirar o número exato.
 
+## Dado e resumo da rodada
+
+- O dado é tradicional, branco com pontos pretos. O número que vale é o da face de cima, e um selo **Resultado** mostra o valor em tamanho grande.
+- Depois de cada carta, o painel compara a estimativa da equipe (inicial → revisada) com a estimativa correta (antes → depois do imprevisto).
+- Quando todas as equipes jogam uma rodada, abre o **resumo da rodada**: para cada equipe, os números tirados no dado, a história recebida, a estimativa da equipe, a estimativa correta e os pontos. Verde é acerto, laranja é erro de 1 posição e vermelho é erro de 2 ou mais.
+- As rodadas anteriores ficam disponíveis ao lado do tabuleiro, e a tela final mostra o histórico completo.
+
 ## Dificuldades
 
 | Nível   | Histórias                     | Ajuda na carta                 | Pontuação               | Captura       |

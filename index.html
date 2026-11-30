@@ -252,22 +252,36 @@ label.f,div.f{display:grid;gap:6px;font-weight:800;font-size:13px}
 .die3d.gl canvas{display:block}
 .die3d.gl .cube,.die3d.gl::after{display:none}
 .die3d.gl.rolling{animation:none}
-.dieResult{display:grid;justify-items:center;align-content:center;width:92px;height:92px;flex:none;border-radius:24px;background:var(--surface);border:4px solid var(--tc);box-shadow:0 5px 0 color-mix(in srgb,var(--tc) 60%,#000),0 12px 26px color-mix(in srgb,var(--tc) 40%,transparent)}
-.dieResult small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--muted);line-height:1}
-.dieResult b{font-family:var(--display);font-size:58px;font-weight:800;line-height:.95;color:var(--ink);font-variant-numeric:tabular-nums}
-.dieResult.wait b{color:var(--muted);animation:blink .6s ease-in-out infinite alternate}
+.dieResult{display:grid;justify-items:center;align-content:center;width:92px;height:92px;flex:none;border-radius:22px;background:#ffffff;border:4px solid #111111;box-shadow:0 5px 0 #111111,0 12px 24px #00000038}
+.dieResult small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#555555;line-height:1}
+.dieResult b{font-family:var(--display);font-size:58px;font-weight:800;line-height:.95;color:#111111;font-variant-numeric:tabular-nums}
+.dieResult.wait b{color:#9a9a9a;animation:blink .6s ease-in-out infinite alternate}
 .dieResult.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes blink{to{opacity:.35}}
 .resrow{display:flex;gap:14px;align-items:center}
 .resrow b.t{font-family:var(--display);font-size:24px;line-height:1.1}
+.btn.dice{background:linear-gradient(180deg,#3c3c3c,#111111);color:#ffffff;border:2px solid #ffffff26;box-shadow:0 4px 0 #000000,0 8px 18px #00000040}
+.btn.dice:active:not(:disabled){box-shadow:0 1px 0 #000000}
+.dchip{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#ffffff;color:#111111;border:2px solid #111111;font-weight:900;font-family:var(--display);font-size:15px;margin:0 3px 3px 0;box-shadow:0 2px 0 #111111}
+.est{font-family:var(--display);font-weight:800;font-size:17px;white-space:nowrap}
+.est.ok{color:var(--good)}.est.near{color:var(--warn)}.est.off{color:var(--bad)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.cmp>div{background:var(--surface);border-radius:12px;padding:8px 10px;border:2px solid var(--line);display:grid;gap:2px}
+.cmp>div.ok{border-color:var(--good)}
+.cmp small{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.cmp b{font-family:var(--display);font-size:22px;line-height:1.1}
+#roundModal .panel{max-width:1000px}
+.tbl.sum td{vertical-align:middle}
+.tbl.sum th small{text-transform:none;letter-spacing:0;font-weight:700}
+.roundhead{font-family:var(--display);font-weight:800;font-size:17px;margin:14px 0 4px}
 @keyframes dieHop{0%{transform:translateY(0)}25%{transform:translateY(-30px)}55%{transform:translateY(0)}72%{transform:translateY(-9px)}100%{transform:translateY(0)}}
 .cube{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.18,.9,.3,1.04)}
 .face,.core{position:absolute;inset:0;backface-visibility:hidden}
-.face{border-radius:18px;background:radial-gradient(circle at 30% 22%,#ffffff,#f7f3e8 55%,#e4ddcb);box-shadow:inset 0 0 0 1px #0000001a,inset -6px -8px 14px #00000024,inset 4px 5px 8px #ffffffb3;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:5px}
-.core{inset:4px;background:#ddd6c3}
+.face{border-radius:18px;background:radial-gradient(circle at 30% 22%,#ffffff,#f6f6f6 55%,#dcdcdc);box-shadow:inset 0 0 0 1px #0000001f,inset -6px -8px 14px #00000026,inset 4px 5px 8px #ffffffcc;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:5px}
+.core{inset:4px;background:#d9d9d9}
 .face i{border-radius:50%}
-.face i.p{background:radial-gradient(circle at 62% 66%,#3d3760,#14112a 72%);box-shadow:inset 1px 2px 3px #000b,0 1px 0 #ffffffd9}
+.face i.p{background:radial-gradient(circle at 62% 66%,#3a3a3a,#000 72%);box-shadow:inset 1px 2px 3px #000b,0 1px 0 #ffffffd9}
 .f1{transform:translateZ(42px)}.f6{transform:rotateY(180deg) translateZ(42px)}.f2{transform:rotateY(90deg) translateZ(42px)}.f5{transform:rotateY(-90deg) translateZ(42px)}.f3{transform:rotateX(90deg) translateZ(42px)}.f4{transform:rotateX(-90deg) translateZ(42px)}
 .c1{transform:translateZ(39px)}.c6{transform:rotateY(180deg) translateZ(39px)}.c2{transform:rotateY(90deg) translateZ(39px)}.c5{transform:rotateY(-90deg) translateZ(39px)}.c3{transform:rotateX(90deg) translateZ(39px)}.c4{transform:rotateX(-90deg) translateZ(39px)}
 .playBody{display:grid;gap:12px}
@@ -465,6 +479,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding-block:10px 26
         <div class="ranking" id="liveRank" style="margin-top:10px"></div>
       </section>
       <section class="panel">
+        <details id="histDetails">
+          <summary>Estimativas das rodadas anteriores</summary>
+          <div id="roundHist" style="margin-top:10px"></div>
+        </details>
+      </section>
+      <section class="panel">
         <details>
           <summary>Escala de Story Points</summary>
           <table class="scale" style="margin-top:8px"><thead><tr><th>SP</th><th>Classificação</th><th>Referência</th></tr></thead><tbody>
@@ -494,6 +514,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding-block:10px 26
       <button class="btn ghost" id="setupBtn">Alterar equipes e dificuldade</button>
     </div>
   </section>
+  <section class="panel" style="margin-bottom:18px">
+    <div class="eyebrow">Rodada a rodada</div>
+    <h2>Dados, estimativas e estimativas corretas</h2>
+    <div id="endHist" style="margin-top:6px"></div>
+  </section>
   <section class="panel" style="margin-bottom:30px">
     <div class="row" style="justify-content:space-between">
       <div><div class="eyebrow">Ranking geral</div><h2>Melhores equipes neste aparelho</h2></div>
@@ -514,6 +539,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding-block:10px 26
       <div class="row"><button class="btn" id="sprintCheck">Avaliar planejamento</button><button class="btn ghost" id="sprintClose" hidden>Concluir e passar a vez</button></div>
     </div>
     <div id="sprintFeedback" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="modal" id="roundModal" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="roundTitle">
+    <div class="eyebrow">Fim da rodada</div>
+    <h2 id="roundTitle">Resumo da rodada</h2>
+    <p class="muted" style="margin:6px 0 4px">Os números do dado, a estimativa de cada equipe e a estimativa correta de cada história. Verde: acertou; laranja: errou por 1 posição; vermelho: errou por 2 ou mais.</p>
+    <div id="roundBody"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="roundClose">Continuar</button></div>
   </div>
 </div>
 
@@ -952,7 +987,8 @@ function startGame(){
     teams:cfg.slots.map((s,i)=>({...s,slot:i})).filter(s=>s.active).map(s=>({slot:s.slot,name:s.name.trim(),members:s.members.trim(),photo:s.photo,char:s.char,color:s.color,
       pawns:Array.from({length:PAWNS},(_,id)=>({id,pos:-1})),points:0,roundsPlayed:0,exact:0,dists:[],finished:false,sprintDone:false,sprintOffer:false})),
     pool:stories.map((s,i)=>i).filter(i=>d.pool(stories[i])),deck:[],turn:-1,phase:"roll",card:null,initial:null,revision:null,
-    timeLeft:TIME,turnLeft:TIME,paused:false,over:false,busy:false,msgs:[],die:null,result:null,lastCard:null,turnRolls:0,choose:null};
+    timeLeft:TIME,turnLeft:TIME,paused:false,over:false,busy:false,msgs:[],die:null,result:null,lastCard:null,turnRolls:0,choose:null,log:[],cur:null,roundShown:0};
+  $("roundHist").innerHTML=`<p class="muted" style="margin:0">O resumo aparece aqui ao fim de cada rodada.</p>`;
   if(HAS3D&&!B3.on){try{b3init()}catch(e){console.warn("Tabuleiro 3D indisponível:",e);HAS3D=false}}
   $("stage").hidden=!HAS3D;$("board2d").hidden=HAS3D;
   if(HAS3D){B3.theta=B3.thetaT=THETA[G.teams[0].slot];B3.phi=1.05;B3.phiT=.8}
@@ -964,7 +1000,7 @@ function startGame(){
 }
 const TICKING=["roll","choose","landed","estimate","revise"];
 function onTick(){
-  if(!G||G.over||G.paused||G.busy||!$("sprintModal").hidden)return;
+  if(!G||G.over||G.paused||G.busy||!$("sprintModal").hidden||!$("roundModal").hidden)return;
   if(G.timerMode==="match"){G.timeLeft--;if(G.timeLeft<=0){G.timeLeft=0;renderTimer();endGame("O tempo de 5 minutos acabou");return}}
   else if(TICKING.includes(G.phase)&&!(G.phase==="choose"&&G.choose&&G.choose.kind==="bonus")){
     G.turnLeft--;if(G.turnLeft<=0){G.turnLeft=0;G.phase="timeout";G.choose=null;BOARD.select([],null);renderPlay()}
@@ -976,12 +1012,45 @@ function renderTimer(){const v=G.timerMode==="match"?G.timeLeft:G.turnLeft;$("ti
 function nextTurn(){
   const n=G.teams.length;
   for(let k=1;k<=n;k++){const i=(G.turn+k)%n,t=G.teams[i];
-    if(!t.finished&&t.roundsPlayed<G.rounds){Object.assign(G,{turn:i,phase:"roll",turnLeft:TIME,msgs:[],card:null,initial:null,revision:null,result:null,turnRolls:0,choose:null,lastPawn:null});BOARD.select([],null);BOARD.focus(t.slot);renderAll();return}}
+    if(!t.finished&&t.roundsPlayed<G.rounds){G.cur={round:t.roundsPlayed+1,slot:t.slot,dice:[],card:null,initial:null,revision:null,cardPts:null,dRev:null,timeout:false,startPts:t.points,total:null};G.log.push(G.cur);Object.assign(G,{turn:i,phase:"roll",turnLeft:TIME,msgs:[],card:null,initial:null,revision:null,result:null,turnRolls:0,choose:null,lastPawn:null});BOARD.select([],null);BOARD.focus(t.slot);renderAll();return}}
   endGame("Todas as rodadas foram jogadas");
 }
-function endTurn(){cur().roundsPlayed++;nextTurn()}
+function endTurn(){
+  const t=cur();G.cur.total=t.points-G.cur.startPts;t.roundsPlayed++;renderRoundHist();
+  const active=G.teams.filter(x=>!x.finished),done=active.length?Math.min(...active.map(x=>x.roundsPlayed)):Math.max(...G.teams.map(x=>x.roundsPlayed));
+  if(done>G.roundShown){G.roundShown=done;openRoundSummary(done);return}
+  nextTurn();
+}
+function estClass(d){return d===0?"ok":d===1?"near":"off"}
+function logTable(list){
+  if(!list.length)return `<p class="muted" style="margin:0">Nenhuma jogada registrada.</p>`;
+  return `<div class="tablewrap"><table class="tbl sum"><thead><tr><th>Equipe</th><th>Dado</th><th>História</th><th>Estimativa da equipe<br><small>inicial → revisada</small></th><th>Estimativa correta<br><small>antes → depois do imprevisto</small></th><th>Pontos</th></tr></thead><tbody>${list.map(e=>{
+    const t=G.teams.find(x=>x.slot===e.slot),s=e.card!=null?stories[e.card]:null;
+    const dice=e.dice.length?e.dice.map(v=>`<span class="dchip">${v}</span>`).join(""):`<small class="muted">–</small>`;
+    let est;
+    if(e.revision!=null)est=`<span class="est ${estClass(e.dRev)}">${e.initial} → ${e.revision} SP</span>`;
+    else if(e.timeout)est=`<small style="color:var(--bad);font-weight:900">Tempo esgotado</small>`;
+    else est=`<small class="muted">Não concluída</small>`;
+    const ok=s?`<span class="est">${s.initial} → ${s.final} SP</span>`:`<small class="muted">–</small>`;
+    const pts=e.total==null?`<small class="muted">em andamento</small>`:`<b class="est">+${e.total}</b>${e.cardPts!=null&&e.cardPts!==e.total?`<br><small class="muted">carta +${e.cardPts}</small>`:""}`;
+    return `<tr><td><div class="who">${avatar(t,36)}<div><b>${esc(t.name)}</b>${t.members?`<br><small class="muted">${esc(t.members)}</small>`:""}</div></div></td><td>${dice}</td><td>${s?esc(s.title):`<small class="muted">Sem carta</small>`}</td><td>${est}</td><td>${ok}</td><td>${pts}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function roundsHTML(onlyDone){
+  const rounds=[...new Set(G.log.map(e=>e.round))].sort((a,b)=>a-b);
+  const parts=rounds.map(r=>{const list=G.log.filter(e=>e.round===r&&(!onlyDone||e.total!=null));return list.length?`<div class="roundhead">Rodada ${r}</div>${logTable(list)}`:""}).filter(Boolean);
+  return parts.length?parts.reverse().join(""):`<p class="muted" style="margin:0">O resumo aparece aqui ao fim de cada rodada.</p>`;
+}
+function renderRoundHist(){$("roundHist").innerHTML=roundsHTML(true)}
+function openRoundSummary(r){
+  $("roundTitle").textContent=`Resumo da rodada ${r}`;
+  $("roundBody").innerHTML=logTable(G.log.filter(e=>e.round===r&&e.total!=null));
+  const more=G.teams.some(t=>!t.finished&&t.roundsPlayed<G.rounds);
+  $("roundClose").textContent=more?`Continuar para a rodada ${r+1}`:"Ver o ranking final";
+  $("roundModal").hidden=false;$("roundClose").focus();
+}
+$("roundClose").onclick=()=>{$("roundModal").hidden=true;nextTurn()};
 function finishTurn(){const t=cur();if(t.sprintOffer&&!t.sprintDone){t.sprintOffer=false;G.phase="sprint";renderPlay();openSprint();return}endTurn()}
-function drawCard(){if(!G.deck.length){G.deck=shuffle(G.pool);if(G.deck.length>1&&G.deck[0]===G.lastCard)G.deck.push(G.deck.shift())}G.card=G.deck.shift();G.lastCard=G.card}
+function drawCard(){if(!G.deck.length){G.deck=shuffle(G.pool);if(G.deck.length>1&&G.deck[0]===G.lastCard)G.deck.push(G.deck.shift())}G.card=G.deck.shift();G.lastCard=G.card;if(G.cur)G.cur.card=G.card}
 
 /* ---------- Dado 3D ---------- */
 const DROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};let spins=0;
@@ -1003,10 +1072,10 @@ function roundedBox(size,r,seg){
 }
 function dieFaceTex(val){
   const cv=document.createElement("canvas");cv.width=cv.height=256;const x=cv.getContext("2d");
-  const bg=x.createRadialGradient(100,90,20,128,128,200);bg.addColorStop(0,"#fffefa");bg.addColorStop(1,"#efe8d6");x.fillStyle=bg;x.fillRect(0,0,256,256);
+  const bg=x.createRadialGradient(100,90,20,128,128,200);bg.addColorStop(0,"#ffffff");bg.addColorStop(1,"#ebebeb");x.fillStyle=bg;x.fillRect(0,0,256,256);
   const P={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[1,2],[1,3],[3,1],[3,2],[3,3]]}[val];
   P.forEach(([cx,cy])=>{const X=cx*64,Y=cy*64,r=val===1?30:24;
-    const g=x.createRadialGradient(X+r*.35,Y+r*.4,r*.1,X,Y,r);g.addColorStop(0,"#4a4370");g.addColorStop(.7,"#17132e");g.addColorStop(1,"#0c0a1c");
+    const g=x.createRadialGradient(X+r*.35,Y+r*.4,r*.1,X,Y,r);g.addColorStop(0,"#404040");g.addColorStop(.7,"#0a0a0a");g.addColorStop(1,"#000000");
     x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fillStyle=g;x.fill();
     x.beginPath();x.arc(X,Y,r+2,Math.PI*.15,Math.PI*.85);x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=2.5;x.stroke()});
   const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;
@@ -1015,8 +1084,8 @@ function dieInitGL(){
   const host=$("die3d"),r=new THREE.WebGLRenderer({antialias:true,alpha:true});
   r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.setSize(150,150);r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,50);c.position.set(0,4.55,1.9);c.lookAt(0,.62,0);
-  s.add(new THREE.HemisphereLight(0xffffff,0x9a90c8,.62));
-  const d=new THREE.DirectionalLight(0xfff6ea,.8);d.position.set(-2.4,6,2.4);d.castShadow=true;d.shadow.mapSize.set(512,512);
+  s.add(new THREE.HemisphereLight(0xffffff,0x9a9a9a,.62));
+  const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(-2.4,6,2.4);d.castShadow=true;d.shadow.mapSize.set(512,512);
   Object.assign(d.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:20});d.shadow.camera.updateProjectionMatrix();s.add(d);
   const f=new THREE.DirectionalLight(0xffffff,.22);f.position.set(3,2,4);s.add(f);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.3}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;s.add(ground);
@@ -1061,7 +1130,7 @@ function selectFor(t,ms){
 }
 async function doRoll(){
   const t=cur();G.busy=true;G.phase="rolling";renderPlay();
-  const v=1+Math.floor(Math.random()*6);await rollDie(v);G.die=v;G.turnRolls++;G.popResult=true;
+  const v=1+Math.floor(Math.random()*6);await rollDie(v);G.die=v;G.turnRolls++;G.popResult=true;G.cur.dice.push(v);
   G.msgs.push({h:`🎲 Tirou <b>${v}</b>${G.turnRolls>1?` (lançamento ${G.turnRolls} de ${MAX_ROLLS})`:""}.`});
   const ms=validMoves(t,v);G.busy=false;
   if(G.over)return;
@@ -1144,7 +1213,7 @@ function renderPlay(){
   $("dieArea").hidden=!dieKind;
   let side="",body="";
   if(ph==="roll"){
-    side=`<b>${G.turnRolls?`Tirou ${G.die}! Lance de novo`:"Lance o dado"}</b><small class="muted">${exitHint(t)}</small><div class="row"><button class="btn team big" data-act="roll">🎲 Lançar dado</button></div>`;
+    side=`<b>${G.turnRolls?`Tirou ${G.die}! Lance de novo`:"Lance o dado"}</b><small class="muted">${exitHint(t)}</small><div class="row"><button class="btn dice big" data-act="roll">🎲 Lançar dado</button></div>`;
     body=msgsHTML()+pawnSummary(t);
   }else if(ph==="rolling"){side=`<div class="resrow"><div class="dieResult wait"><small>Resultado</small><b>?</b></div><div><b class="t">Rolando...</b></div></div>`;body=msgsHTML()}
   else if(ph==="choose"){
@@ -1181,6 +1250,7 @@ function cardHTML(){
   if(ph==="result"){
     const r=G.result,t=cur(),canMove=r.steps>0&&t.pawns.some(onTrack);
     h+=`<div class="result"><b style="font-size:17px">+${r.total} pontos nesta rodada</b>
+    <div class="cmp"><div><small>Estimativa da equipe</small><b class="est ${estClass(r.dRev)}">${G.initial} → ${G.revision} SP</b></div><div class="${r.dRev===0?"ok":""}"><small>Estimativa correta</small><b>${s.initial} → ${s.final} SP</b></div></div>
     <table><tr><td>Precisão (${r.dRev===0?"acerto exato":r.dRev+" posição"+(r.dRev>1?"ões":"")+" da referência"})</td><td>${r.precision}</td></tr>
     <tr><td>Leitura inicial (referência antes do evento: ${s.initial} SP)</td><td>${r.initBonus}</td></tr>
     <tr><td>Revisão: ${r.revMsg}</td><td>${r.rev}</td></tr>
@@ -1211,7 +1281,7 @@ $("play").addEventListener("click",e=>{
     if(ms.length===1){execMove(ms[0],"bonus");return}
     G.choose={kind:"bonus",moves:ms};G.phase="choose";renderAll();selectFor(t,ms);return;
   }
-  if(a==="pass"&&G.phase==="timeout"){finishTurn();return}
+  if(a==="pass"&&G.phase==="timeout"){G.cur.timeout=true;finishTurn();return}
 });
 $("die3d").addEventListener("click",()=>{if(G&&!G.over&&!G.paused&&!G.busy&&G.phase==="roll")doRoll()});
 $("die3d").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&G&&!G.over&&!G.paused&&!G.busy&&G.phase==="roll"){e.preventDefault();doRoll()}});
@@ -1229,7 +1299,7 @@ function score(){
   else revMsg="o imprevisto pedia ajuste";
   if(rev&&CHARS[t.char].id==="coruja"){rev+=1;revMsg+=" (+1 da Coruja)"}
   const steps=dRev===0?3:dRev===1?1:0,total=precision+initBonus+rev;
-  t.points+=total;t.dists.push(dRev);if(dRev===0)t.exact++;
+  t.points+=total;t.dists.push(dRev);if(dRev===0)t.exact++;Object.assign(G.cur,{initial:G.initial,revision:G.revision,cardPts:total,dRev});
   G.result={dRev,precision,initBonus,rev,revMsg,steps,total};G.phase="result";G.msgs=[];
   renderAll();
 }
@@ -1264,7 +1334,7 @@ function resetEndBtn(){const b=$("endBtn");b.textContent="Encerrar partida";b.cl
 $("endBtn").onclick=e=>{const b=e.currentTarget;if(b.dataset.confirm){endGame("Partida encerrada pelos jogadores")}else{b.dataset.confirm="1";b.textContent="Confirmar encerramento";b.className="btn danger";setTimeout(()=>{if(G&&!G.over)resetEndBtn()},4000)}};
 
 function endGame(reason){
-  if(!G||G.over)return;G.over=true;clearInterval(tick);$("sprintModal").hidden=true;BOARD.select([],null);if(HAS3D)B3.hl=-1;
+  if(!G||G.over)return;G.over=true;clearInterval(tick);$("sprintModal").hidden=true;$("roundModal").hidden=true;if(G.cur&&G.cur.total==null)G.cur.total=cur().points-G.cur.startPts;$("endHist").innerHTML=roundsHTML(false);BOARD.select([],null);if(HAS3D)B3.hl=-1;
   const rk=sorted();
   $("endReason").textContent=`${reason} · Dificuldade ${DIFF[G.diff].label}`;
   const medal=["1º","2º","3º"],order=rk.length>=3?[1,0,2]:rk.length===2?[1,0]:[0];
@@ -1305,7 +1375,7 @@ const SLIDES=[
   </div>
   <div class="two">
     <div class="box"><b>Quando a partida termina?</b><span>Quando todas as equipes jogam as rodadas combinadas, quando o tempo acaba ou quando vocês encerram.</span></div>
-    <div class="box"><b>Dica para a equipe</b><span>Conversem antes de escolher. Uma boa estimativa vem com uma boa justificativa.</span></div>
+    <div class="box"><b>Resumo da rodada</b><span>Quando todas as equipes jogam, aparece um resumo com os números do dado, a estimativa de cada equipe e a estimativa correta de cada história.</span></div>
   </div>`},
 {t:"Story Points e a escala",h:()=>`
   <p class="lead">Story Points medem o esforço <b>relativo</b> de uma história. Eles não são horas nem dias. Para escolher, pense em quatro fatores juntos:</p>
