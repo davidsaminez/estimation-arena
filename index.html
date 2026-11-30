@@ -248,13 +248,26 @@ label.f,div.f{display:grid;gap:6px;font-weight:800;font-size:13px}
 .die3d{width:84px;height:84px;perspective:480px;flex:none;cursor:pointer;position:relative;margin:6px 4px 14px}
 .die3d::after{content:"";position:absolute;left:6%;right:6%;bottom:-16px;height:14px;border-radius:50%;background:radial-gradient(closest-side,#0005,transparent)}
 .die3d.rolling{animation:dieHop 1s ease-out}
+.die3d.gl{width:150px;height:150px;margin:-12px -8px -12px;perspective:none}
+.die3d.gl canvas{display:block}
+.die3d.gl .cube,.die3d.gl::after{display:none}
+.die3d.gl.rolling{animation:none}
+.dieResult{display:grid;justify-items:center;align-content:center;width:92px;height:92px;flex:none;border-radius:24px;background:var(--surface);border:4px solid var(--tc);box-shadow:0 5px 0 color-mix(in srgb,var(--tc) 60%,#000),0 12px 26px color-mix(in srgb,var(--tc) 40%,transparent)}
+.dieResult small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--muted);line-height:1}
+.dieResult b{font-family:var(--display);font-size:58px;font-weight:800;line-height:.95;color:var(--ink);font-variant-numeric:tabular-nums}
+.dieResult.wait b{color:var(--muted);animation:blink .6s ease-in-out infinite alternate}
+.dieResult.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes blink{to{opacity:.35}}
+.resrow{display:flex;gap:14px;align-items:center}
+.resrow b.t{font-family:var(--display);font-size:24px;line-height:1.1}
 @keyframes dieHop{0%{transform:translateY(0)}25%{transform:translateY(-30px)}55%{transform:translateY(0)}72%{transform:translateY(-9px)}100%{transform:translateY(0)}}
 .cube{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.18,.9,.3,1.04)}
 .face,.core{position:absolute;inset:0;backface-visibility:hidden}
-.face{border-radius:18px;background:radial-gradient(circle at 30% 22%,color-mix(in srgb,var(--tc) 45%,#fff),var(--tc) 58%,color-mix(in srgb,var(--tc) 80%,#000));box-shadow:inset 0 0 0 1.5px #ffffff66,inset 0 -8px 14px #0000002e;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:5px}
-.core{inset:4px;background:color-mix(in srgb,var(--tc) 72%,#000)}
+.face{border-radius:18px;background:radial-gradient(circle at 30% 22%,#ffffff,#f7f3e8 55%,#e4ddcb);box-shadow:inset 0 0 0 1px #0000001a,inset -6px -8px 14px #00000024,inset 4px 5px 8px #ffffffb3;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:5px}
+.core{inset:4px;background:#ddd6c3}
 .face i{border-radius:50%}
-.face i.p{background:radial-gradient(circle at 45% 40%,#ffffff,#eceaf6 60%,#c9c5dd);box-shadow:inset 0 2px 3px #0006,0 1px 0 #ffffff66}
+.face i.p{background:radial-gradient(circle at 62% 66%,#3d3760,#14112a 72%);box-shadow:inset 1px 2px 3px #000b,0 1px 0 #ffffffd9}
 .f1{transform:translateZ(42px)}.f6{transform:rotateY(180deg) translateZ(42px)}.f2{transform:rotateY(90deg) translateZ(42px)}.f5{transform:rotateY(-90deg) translateZ(42px)}.f3{transform:rotateX(90deg) translateZ(42px)}.f4{transform:rotateX(-90deg) translateZ(42px)}
 .c1{transform:translateZ(39px)}.c6{transform:rotateY(180deg) translateZ(39px)}.c2{transform:rotateY(90deg) translateZ(39px)}.c5{transform:rotateY(-90deg) translateZ(39px)}.c3{transform:rotateX(90deg) translateZ(39px)}.c4{transform:rotateX(-90deg) translateZ(39px)}
 .playBody{display:grid;gap:12px}
@@ -945,6 +958,7 @@ function startGame(){
   if(HAS3D){B3.theta=B3.thetaT=THETA[G.teams[0].slot];B3.phi=1.05;B3.phiT=.8}
   show("gameScreen");BOARD.build();if(HAS3D)b3resize();
   $("pauseBtn").textContent="Pausar";resetEndBtn();buildCube();
+  if(HAS3D&&!DV.on){try{dieInitGL()}catch(e){console.warn("Dado 3D indisponível:",e)}}
   clearInterval(tick);tick=setInterval(onTick,1000);
   nextTurn();
 }
@@ -972,8 +986,62 @@ function drawCard(){if(!G.deck.length){G.deck=shuffle(G.pool);if(G.deck.length>1
 /* ---------- Dado 3D ---------- */
 const DROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};let spins=0;
 function buildCube(){const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};let h="";for(let f=1;f<=6;f++)h+=`<div class="core c${f}"></div>`;for(let f=1;f<=6;f++)h+=`<div class="face f${f}">${Array.from({length:9},(_,i)=>`<i class="${P[f].includes(i)?"p":""}"></i>`).join("")}</div>`;$("cube").innerHTML=h;setDie(5,false)}
-function setDie(v,anim){const c=$("cube"),[a,b]=DROT[v];if(anim)spins++;c.style.transition=anim&&!reduced?"":"none";c.style.transform=`rotateX(-24deg) rotateY(-32deg) rotateX(${spins*720}deg) rotateY(${spins*360}deg) rotateX(${a}deg) rotateY(${b}deg)`}
-async function rollDie(v){setDie(v,true);const d=$("die3d");d.classList.remove("rolling");void d.offsetWidth;d.classList.add("rolling");await sleep(reduced?80:1050);d.classList.remove("rolling")}
+function setDie(v,anim){const c=$("cube"),[a,b]=DROT[v];if(anim)spins++;c.style.transition=anim&&!reduced?"":"none";c.style.transform=`rotateX(-18deg) rotateY(-22deg) rotateX(${spins*720}deg) rotateY(${spins*360}deg) rotateX(${a}deg) rotateY(${b}deg)`}
+async function rollDie(v){
+  const d=$("die3d");
+  if(DV.on){d.classList.add("rolling");await dieRollGL(v);d.classList.remove("rolling");return}
+  setDie(v,true);d.classList.remove("rolling");void d.offsetWidth;d.classList.add("rolling");await sleep(reduced?80:1050);d.classList.remove("rolling");
+}
+/* Dado em WebGL: cubo de quinas arredondadas, o resultado fica na face de cima */
+const DV={on:false};
+const FACEVAL=[3,4,1,6,2,5]; // faces +X,-X,+Y,-Y,+Z,-Z (opostas somam 7)
+const TOPROT={1:[0,0,0],6:[Math.PI,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2],2:[-Math.PI/2,0,0],5:[Math.PI/2,0,0]};
+function roundedBox(size,r,seg){
+  const g=new THREE.BoxGeometry(size,size,size,seg,seg,seg),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3(),c=new THREE.Vector3(),h=size/2-r;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(Math.max(-h,Math.min(h,v.x)),Math.max(-h,Math.min(h,v.y)),Math.max(-h,Math.min(h,v.z)));v.sub(c).normalize();n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);p.setXYZ(i,v.x,v.y,v.z)}
+  return g;
+}
+function dieFaceTex(val){
+  const cv=document.createElement("canvas");cv.width=cv.height=256;const x=cv.getContext("2d");
+  const bg=x.createRadialGradient(100,90,20,128,128,200);bg.addColorStop(0,"#fffefa");bg.addColorStop(1,"#efe8d6");x.fillStyle=bg;x.fillRect(0,0,256,256);
+  const P={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[1,2],[1,3],[3,1],[3,2],[3,3]]}[val];
+  P.forEach(([cx,cy])=>{const X=cx*64,Y=cy*64,r=val===1?30:24;
+    const g=x.createRadialGradient(X+r*.35,Y+r*.4,r*.1,X,Y,r);g.addColorStop(0,"#4a4370");g.addColorStop(.7,"#17132e");g.addColorStop(1,"#0c0a1c");
+    x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fillStyle=g;x.fill();
+    x.beginPath();x.arc(X,Y,r+2,Math.PI*.15,Math.PI*.85);x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=2.5;x.stroke()});
+  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;
+}
+function dieInitGL(){
+  const host=$("die3d"),r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.setSize(150,150);r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,.1,50);c.position.set(0,4.55,1.9);c.lookAt(0,.62,0);
+  s.add(new THREE.HemisphereLight(0xffffff,0x9a90c8,.62));
+  const d=new THREE.DirectionalLight(0xfff6ea,.8);d.position.set(-2.4,6,2.4);d.castShadow=true;d.shadow.mapSize.set(512,512);
+  Object.assign(d.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:20});d.shadow.camera.updateProjectionMatrix();s.add(d);
+  const f=new THREE.DirectionalLight(0xffffff,.22);f.position.set(3,2,4);s.add(f);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.3}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;s.add(ground);
+  const die=new THREE.Mesh(roundedBox(1,.17,10),FACEVAL.map(v=>new THREE.MeshStandardMaterial({map:dieFaceTex(v),roughness:.34,metalness:0})));
+  die.castShadow=true;s.add(die);
+  host.classList.add("gl");host.appendChild(r.domElement);
+  Object.assign(DV,{on:true,r,s,c,die});DV.die.quaternion.copy(dieQuat(5,.45));DV.die.position.set(0,.5,0);dieRender();
+}
+function dieQuat(v,yaw){const e=TOPROT[v];return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0],e[1],e[2])))}
+function dieRender(){DV.r.render(DV.s,DV.c)}
+function hopY(k){ // mesmo ritmo da animação anterior: sobe, cai, quica e assenta
+  if(k<.25){const e=k/.25;return 1.05*(1-(1-e)*(1-e))}
+  if(k<.55){const e=(k-.25)/.3;return 1.05*(1-e*e)}
+  if(k<.72){const e=(k-.55)/.17;return .3*(1-(1-e)*(1-e))}
+  const e=(k-.72)/.28;return .3*(1-e*e);
+}
+function dieRollGL(v){return new Promise(res=>{
+  const q0=DV.die.quaternion.clone(),q1=dieQuat(v,.2+Math.random()*.55),axis=new THREE.Vector3(Math.random()-.5,.35,Math.random()-.5).normalize(),spin=Math.PI*(4+Math.random()*2);
+  const dur=reduced?60:1000,t0=performance.now(),x0=-.5,z0=-.3;
+  const step=now=>{const k=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-k,3);
+    DV.die.position.set(x0*(1-e),.5+hopY(k),z0*(1-e));
+    DV.die.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(axis,spin*(1-e)).multiply(q0.clone().slerp(q1,e)));
+    dieRender();if(k<1)requestAnimationFrame(step);else res()};
+  requestAnimationFrame(step);
+})}
 
 /* ---------- Movimento dos pinos ---------- */
 function validMoves(t,v){
@@ -993,7 +1061,7 @@ function selectFor(t,ms){
 }
 async function doRoll(){
   const t=cur();G.busy=true;G.phase="rolling";renderPlay();
-  const v=1+Math.floor(Math.random()*6);await rollDie(v);G.die=v;G.turnRolls++;
+  const v=1+Math.floor(Math.random()*6);await rollDie(v);G.die=v;G.turnRolls++;G.popResult=true;
   G.msgs.push({h:`🎲 Tirou <b>${v}</b>${G.turnRolls>1?` (lançamento ${G.turnRolls} de ${MAX_ROLLS})`:""}.`});
   const ms=validMoves(t,v);G.busy=false;
   if(G.over)return;
@@ -1067,6 +1135,7 @@ function moveLabel(t,m){
 const msgsHTML=()=>G.msgs.length?`<ul class="msgs">${G.msgs.slice(-6).map(m=>`<li class="${m.k||""}">${m.h}</li>`).join("")}</ul>`:"";
 function pointsHTML(kind,sel,enabled){return `<div class="points">${SCALE.map(p=>`<button class="pt ${sel===p?"sel":""}" data-act="${kind}" data-v="${p}" ${enabled?"":"disabled"}>${p}</button>`).join("")}</div>`}
 
+function resultBadge(sub){const pop=G.popResult;G.popResult=false;return `<div class="resrow"><div class="dieResult ${pop?"pop":""}" role="status" aria-label="Resultado do dado: ${G.die}"><small>Resultado</small><b>${G.die}</b></div><div style="display:grid;gap:4px"><b class="t">Tirou ${G.die}${G.die===6?"!":""}</b><small class="muted">${sub}</small></div></div>`}
 function renderPlay(){
   const t=cur(),c=CHARS[t.char],ph=G.phase;
   $("play").style.setProperty("--tc",t.color);
@@ -1075,14 +1144,14 @@ function renderPlay(){
   $("dieArea").hidden=!dieKind;
   let side="",body="";
   if(ph==="roll"){
-    side=`<b>${G.turnRolls?"Lance de novo!":"Lance o dado"}</b><small class="muted">${exitHint(t)}</small><div class="row"><button class="btn team big" data-act="roll">🎲 Lançar dado</button></div>`;
+    side=`<b>${G.turnRolls?`Tirou ${G.die}! Lance de novo`:"Lance o dado"}</b><small class="muted">${exitHint(t)}</small><div class="row"><button class="btn team big" data-act="roll">🎲 Lançar dado</button></div>`;
     body=msgsHTML()+pawnSummary(t);
-  }else if(ph==="rolling"){side=`<b>Rolando...</b>`;body=msgsHTML()}
+  }else if(ph==="rolling"){side=`<div class="resrow"><div class="dieResult wait"><small>Resultado</small><b>?</b></div><div><b class="t">Rolando...</b></div></div>`;body=msgsHTML()}
   else if(ph==="choose"){
-    side=G.choose.kind==="die"?`<b>Tirou ${G.die}</b><small class="muted">Escolha qual pino vai andar.</small>`:"";
+    side=G.choose.kind==="die"?resultBadge("Escolha qual pino vai andar."):"";
     body=msgsHTML()+`<div class="eyebrow">${G.choose.kind==="bonus"?`Use as +${G.choose.moves[0].steps} casas extras`:"Escolha o pino"}</div><small class="muted">Clique no pino que brilha no tabuleiro ou em uma opção abaixo.</small><div class="choices">${G.choose.moves.map((m,i)=>`<button class="choice" data-act="pick" data-i="${i}" style="--tc:${t.color}">${charArt(t.char,t.color)}<span>${moveLabel(t,m)}</span><span class="go">Mover →</span></button>`).join("")}</div>`;
-  }else if(ph==="moving"){side=dieKind?`<b>Tirou ${G.die}</b><small class="muted">Movendo o pino...</small>`:"";body=msgsHTML()}
-  else if(ph==="landed"){side=`<b>Tirou ${G.die}</b><small class="muted">Movimento concluído.</small>`;body=msgsHTML()+pawnSummary(t)+`<button class="btn big" data-act="draw">🃏 Puxar carta de história</button>`}
+  }else if(ph==="moving"){side=dieKind?resultBadge("Movendo o pino..."):"";body=msgsHTML()}
+  else if(ph==="landed"){side=resultBadge(G.die===6&&G.turnRolls>=MAX_ROLLS?"Terceiro 6 seguido: agora é a vez da carta.":"Movimento concluído.");body=msgsHTML()+pawnSummary(t)+`<button class="btn big" data-act="draw">🃏 Puxar carta de história</button>`}
   else if(ph==="timeout"){body=`<div class="eventbox"><strong>Tempo esgotado!</strong><p style="margin:4px 0 0">Os 5 minutos da jogada acabaram. ${esc(t.name)} não pontua nesta rodada.</p></div><button class="btn big" data-act="pass">Passar a vez</button>`}
   else if(ph==="sprint"){body=msgsHTML()+`<p class="muted" style="margin:0">Desafio da Sprint em andamento...</p>`}
   else body=cardHTML();
