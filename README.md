@@ -83,3 +83,7 @@ O timer é de 5 minutos e pode valer para a partida inteira ou para cada jogada.
 ## Tecnologia
 
 Um único arquivo HTML com CSS e JavaScript, sem etapa de build. O tabuleiro e os personagens 3D usam a biblioteca [three.js](https://threejs.org/) (r128), carregada pelo cdnjs. As fontes vêm do Google Fonts. Se o navegador não tiver WebGL, o jogo usa um tabuleiro 2D no lugar.
+
+## Documentação acadêmica
+
+O artigo que documenta o jogo, no modelo de conferências da SBC em LaTeX, está em [`docs/artigo-sbc`](docs/artigo-sbc). A pasta tem o texto (`main.tex`), as referências (`referencias.bib`), o estilo da SBC, as figuras e o PDF compilado. Para editar no Overleaf, veja o `LEIA-ME.md` da pasta.

@@ -1,0 +1,574 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+
+\sloppy
+
+% Posicionamento das figuras e tabelas próximo ao texto
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% =====================================================================
+%  TÍTULO, AUTORES E INSTITUIÇÃO
+%  >>> ALTERE AQUI os nomes, a instituição e os e-mails. <<<
+%  Para mais de uma instituição, use \inst{2} no autor e \nextinstitute
+%  no endereço, como no modelo original da SBC.
+% =====================================================================
+\title{Estimation Arena: um Jogo de Tabuleiro Digital em 3D\\
+para o Ensino de Estimativas Ágeis com \textit{Story Points}}
+
+\author{Nome do Autor 1\inst{1}, Nome do Autor 2\inst{1}, Nome do Orientador\inst{1}}
+
+\address{Departamento ou Curso -- Nome da Instituição (SIGLA)\\
+  Cidade -- UF -- Brasil
+  \email{\{autor1,autor2,orientador\}@instituicao.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Effort estimation with Story Points is a central practice in agile planning,
+  but its relative and uncertain nature makes it hard to teach in Software
+  Engineering courses. This paper presents Estimation Arena, a web-based 3D
+  board game inspired by Ludo in which teams estimate user stories, revise
+  their estimates after unexpected events, and receive immediate feedback that
+  compares their answers with reference estimates. The paper describes the
+  iterative development of the game, its scoring model based on the distance
+  between positions on the Story Point scale, and its board mechanics. The
+  technical verification shows that the game is functional, and an evaluation
+  with students is planned as future work.
+\end{abstract}
+
+\begin{resumo}
+  A estimativa de esforço com \textit{Story Points} é uma prática central do
+  planejamento ágil, mas seu caráter relativo e incerto dificulta o ensino nas
+  disciplinas de Engenharia de Software. Este artigo apresenta o Estimation
+  Arena, um jogo de tabuleiro digital em 3D, inspirado no Ludo, no qual equipes
+  estimam histórias de usuário, revisam suas estimativas diante de imprevistos
+  e recebem retorno imediato que compara suas respostas com estimativas de
+  referência. Descrevem-se o desenvolvimento iterativo do jogo, o modelo de
+  pontuação baseado na distância entre posições da escala de \textit{Story
+  Points} e a mecânica do tabuleiro. A verificação técnica indica que o jogo
+  está funcional, e a avaliação com estudantes é proposta como trabalho futuro.
+\end{resumo}
+
+
+\section{Introdução}
+
+O planejamento em projetos de software depende da capacidade de a equipe
+estimar o esforço necessário para implementar cada funcionalidade. Nos métodos
+ágeis, essa estimativa costuma ser expressa em \textit{Story Points}, uma
+medida relativa que combina complexidade, volume de trabalho, incerteza e
+riscos, sem conversão direta para horas \cite{cohn2005agile}. Técnicas como o
+\textit{Planning Poker} tornaram-se populares por favorecerem a discussão entre
+os membros da equipe e a convergência das estimativas
+\cite{grenning2002planning,molokken2008using}, e revisões sistemáticas apontam
+os \textit{Story Points} como a métrica de tamanho mais utilizada no
+desenvolvimento ágil \cite{usman2014effort}.
+
+No contexto educacional, entretanto, o ensino de estimativas apresenta
+dificuldades particulares. Por se tratar de uma medida relativa, os estudantes
+tendem a convertê-la mentalmente em horas ou a escolher valores sem
+justificativa, e as aulas expositivas raramente reproduzem a incerteza que
+caracteriza os projetos reais, em que novas informações surgem e exigem a
+revisão das estimativas. Estudos com estudantes indicam, inclusive, uma
+tendência ao otimismo excessivo nas estimativas \cite{mahnic2012using}. Esse
+quadro reflete um desafio mais amplo do ensino de Engenharia de Software, que
+é a integração entre teoria e prática \cite{brasil2025acelerando}.
+
+Os jogos educacionais têm sido explorados como estratégia para aproximar os
+conteúdos da prática e aumentar o engajamento dos estudantes
+\cite{prensky2001,connolly2012}. Na Engenharia de Software, há iniciativas
+voltadas ao ensino de processos ágeis, como o SCRUMIA
+\cite{wangenheim2013scrumia}, mas são menos frequentes os jogos digitais que
+tratam especificamente da estimativa com \textit{Story Points} e da revisão de
+estimativas diante de mudanças de contexto.
+
+Nesse contexto, este artigo apresenta o \textbf{Estimation Arena}, um jogo de
+tabuleiro digital em 3D, inspirado no Ludo, desenvolvido para a disciplina de
+Engenharia de Software. No jogo, até quatro equipes estimam histórias de
+usuário, enfrentam imprevistos que alteram o escopo, revisam suas estimativas e
+recebem retorno imediato, que compara suas respostas com estimativas de
+referência. As principais contribuições do trabalho são: (i) um modelo de
+pontuação que mede o erro em posições da escala de \textit{Story Points}, e não
+na diferença numérica entre valores; (ii) a integração entre a atividade de
+estimativa e a mecânica de um jogo de tabuleiro conhecido; e (iii) um
+mecanismo de retroalimentação por rodada, que expõe as estimativas de cada
+equipe e as estimativas corretas.
+
+O restante do artigo está organizado da seguinte forma: a Seção~\ref{sec:fundamentacao}
+apresenta a fundamentação teórica; a Seção~\ref{sec:metodologia} descreve a
+metodologia de desenvolvimento; a Seção~\ref{sec:jogo} detalha o jogo; a
+Seção~\ref{sec:resultados} discute os resultados; e a
+Seção~\ref{sec:conclusao} apresenta as considerações finais.
+
+
+\section{Fundamentação Teórica}\label{sec:fundamentacao}
+
+\subsection{Métodos Ágeis, Histórias de Usuário e \textit{Story Points}}
+
+O Manifesto Ágil valoriza indivíduos e interações, software em funcionamento,
+colaboração com o cliente e resposta a mudanças \cite{beck2001manifesto}. No
+\textit{framework} Scrum, o trabalho é organizado em \textit{Sprints}, e cabe
+à equipe selecionar, no planejamento, os itens do \textit{Product Backlog} que
+podem ser concluídos no período \cite{schwaber2020scrum}. Esses itens são
+frequentemente descritos como histórias de usuário, isto é, descrições curtas
+de uma funcionalidade sob a perspectiva de quem a utiliza, acompanhadas de
+critérios de aceitação \cite{cohn2004user}.
+
+Para estimar as histórias, as equipes ágeis utilizam com frequência os
+\textit{Story Points}, unidades relativas que expressam o tamanho de uma
+história em comparação com as demais \cite{cohn2005agile}. É comum o uso de
+escalas não lineares, derivadas da sequência de Fibonacci (1, 2, 3, 5, 8, 13,
+21), cujos intervalos crescentes refletem o aumento da incerteza à medida que
+as histórias ficam maiores \cite{cohn2005agile}. A literatura clássica de
+Engenharia de Software também destaca que estimativas iniciais são imprecisas e
+devem ser revistas à medida que o projeto avança e novas informações se tornam
+disponíveis \cite{sommerville2011,pressman2016}.
+
+\subsection{\textit{Planning Poker} e a Revisão de Estimativas}
+
+O \textit{Planning Poker} é uma técnica de estimativa em grupo na qual cada
+participante escolhe, de forma independente, uma carta com o valor que atribui
+à história; em seguida, as estimativas são reveladas simultaneamente e as
+divergências são discutidas até a convergência \cite{grenning2002planning}.
+Estudos empíricos indicam que o processo de discussão contribui para a
+qualidade das estimativas
+\cite{haugen2006empirical,molokken2008using}. Por outro lado, a aplicação com
+estudantes revelou estimativas mais otimistas do que as de especialistas
+\cite{mahnic2012using}, o que reforça a necessidade de atividades que levem os
+estudantes a confrontar suas estimativas com valores de referência e a
+refletir sobre os fatores que as influenciam.
+
+\subsection{Jogos Educacionais e Gamificação}
+
+O jogo é reconhecido como elemento da cultura humana, caracterizado por regras,
+desafio e envolvimento voluntário \cite{huizinga2000}. Na educação, os jogos
+digitais são defendidos como meio de aumentar a motivação e de oferecer
+experiências de aprendizagem ativas \cite{prensky2001}, e revisões de
+literatura reúnem evidências de impactos positivos sobre o engajamento e a
+aquisição de conhecimento \cite{connolly2012}. A gamificação, por sua vez,
+consiste no uso de elementos de jogos, como pontos, ranking e desafios, em
+contextos que não são jogos \cite{deterding2011}, com efeitos que dependem do
+contexto e do perfil dos usuários \cite{hamari2014}.
+
+Na computação, jogos educacionais são avaliados frequentemente por
+questionários de percepção dos estudantes \cite{petri2017how}, e modelos como o
+MEEGA e sua evolução, o MEEGA+, foram propostos para sistematizar a avaliação da
+experiência do jogador e da aprendizagem percebida
+\cite{savi2011model,petri2017meega}. No ensino de Engenharia de Software, o
+SCRUMIA é um exemplo de jogo em que os estudantes planejam e executam uma
+\textit{Sprint} de um projeto hipotético \cite{wangenheim2013scrumia}. O
+Estimation Arena diferencia-se por concentrar a dinâmica na estimativa e na
+revisão de estimativas, combinadas a um tabuleiro digital em 3D.
+
+
+\section{Metodologia}\label{sec:metodologia}
+
+\subsection{Abordagem de Desenvolvimento}
+
+O jogo foi desenvolvido de forma iterativa e incremental, em ciclos curtos
+guiados pelo retorno dos idealizadores da atividade, à semelhança da
+prototipação evolutiva \cite{sommerville2011}. O ponto de partida foi uma
+página web linear, com dez histórias de usuário, estimativa inicial, evento
+inesperado, estimativa revisada e planejamento de uma \textit{Sprint} com
+capacidade de 30 \textit{Story Points}. A cada ciclo, foram levantados novos
+requisitos, implementadas as alterações, verificadas as funcionalidades e
+publicada uma nova versão. A Tabela~\ref{tab:versoes} resume a evolução do
+jogo.
+
+\begin{table}[!htb]
+\centering
+\caption{Evolução do jogo ao longo dos ciclos de desenvolvimento}
+\label{tab:versoes}
+\footnotesize
+\begin{tabular}{@{}p{1.2cm}p{12.3cm}@{}}
+\toprule
+\textbf{Ciclo} & \textbf{Principais alterações} \\
+\midrule
+Inicial & Página linear com dez histórias, estimativa inicial e revisada, evento inesperado e planejamento de \textit{Sprint}. \\
+1 & Correção de defeitos de pontuação; conversão para tabuleiro 2D inspirado no Ludo; níveis de dificuldade; quatro personagens; equipes com nome, integrantes e foto; ranking; \textit{timer} de 5 minutos. \\
+2 & Alternância entre tema diurno e noturno. \\
+3 & Introdução interativa com as regras, a pontuação e as vantagens dos personagens. \\
+4 & Ícone do jogo e infográfico de regras para a documentação. \\
+5 & Tabuleiro e personagens em 3D; quatro pinos por equipe; regras de saída do Ludo; escolha de cor pela equipe. \\
+6 & Ajuste de iluminação e materiais para reduzir o brilho do tabuleiro. \\
+7 & Dado 3D com o resultado na face superior e selo de resultado. \\
+8 & Dado tradicional em preto e branco; comparação entre a estimativa da equipe e a estimativa correta; resumo por rodada. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No primeiro ciclo, a análise da versão inicial identificou defeitos que
+comprometiam a validade da pontuação: era possível finalizar a mesma história
+mais de uma vez e acumular pontos; o bônus de planejamento podia ser obtido
+repetidamente; a estimativa de referência era exibida antes da jogada; a
+distância entre a estimativa e a referência era calculada pela diferença em
+\textit{Story Points}, o que penalizava de forma desigual erros equivalentes na
+escala; e o bônus de revisão era concedido a qualquer alteração, mesmo quando
+ela afastava a estimativa da referência. Esses defeitos foram corrigidos antes
+da inclusão das novas mecânicas.
+
+\subsection{Tecnologias e Verificação}
+
+O jogo foi implementado como uma aplicação web em um único arquivo HTML, com
+CSS e JavaScript, sem etapa de compilação. A renderização do tabuleiro, dos
+personagens e do dado em 3D utiliza a biblioteca three.js, baseada em WebGL
+\cite{threejs}. Quando o navegador não oferece suporte a WebGL, o jogo utiliza
+automaticamente um tabuleiro 2D com as mesmas regras. As preferências de tema,
+a configuração das equipes e o ranking geral são armazenados no próprio
+navegador, e o código é mantido em um repositório Git, o que permite a
+publicação gratuita do jogo como página web.
+
+A verificação de cada versão foi realizada com testes automatizados em
+navegador, por meio da ferramenta Playwright \cite{playwright}, que simularam
+partidas completas com duas a quatro equipes, registrando erros de execução e
+capturando imagens das telas em resolução de computador e de celular, nos
+temas claro e escuro.
+
+\subsection{Conteúdo Didático}
+
+O conteúdo do jogo é composto por dez cartas de histórias de usuário de uma
+plataforma de gerenciamento de projetos. Cada carta contém a descrição no
+formato de história de usuário, o contexto, os requisitos funcionais, os
+critérios de aceitação, um imprevisto e um desafio de revisão. Para cada
+história, foram definidas duas estimativas de referência: uma antes do
+imprevisto e outra depois dele, conforme a Tabela~\ref{tab:historias}. Os
+valores de referência constituem uma convenção didática do jogo, definida a
+partir dos fatores de complexidade, volume, incerteza e riscos, e não
+correspondem a medições de projetos reais.
+
+\begin{table}[!htb]
+\centering
+\caption{Histórias de usuário e estimativas de referência (em \textit{Story Points})}
+\label{tab:historias}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+\textbf{História} & \textbf{Complexidade} & \textbf{Antes} & \textbf{Depois} & \textbf{Imprevisto} \\
+\midrule
+Login de usuário & Baixa & 3 & 5 & Serviço externo de autenticação \\
+Recuperação de senha & Baixa & 2 & 3 & Controle de expiração dos links \\
+Cadastro de novos usuários & Média & 5 & 8 & Envio de documentos pessoais \\
+Edição de perfil & Baixa & 3 & 5 & Armazenamento externo de imagens \\
+Painel de relatórios gerenciais & Alta & 8 & 13 & Dados dispersos e comparativos \\
+Exportação de relatórios & Média & 5 & 8 & Mais de 100 mil registros \\
+Sistema de notificações & Média & 3 & 5 & Notificações em tempo real \\
+Pesquisa e filtros & Média & 5 & 8 & Mais de um milhão de registros \\
+Controle de permissões & Alta & 8 & 13 & Migração de usuários ativos \\
+Histórico e auditoria & Alta & 8 & 13 & Armazenamento separado e protegido \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{O Jogo Estimation Arena}\label{sec:jogo}
+
+\subsection{Visão Geral e Fluxo da Rodada}
+
+O Estimation Arena é jogado por uma a quatro equipes no mesmo dispositivo, que
+se revezam a cada jogada. Antes da partida, uma introdução interativa apresenta
+as regras, a pontuação e os personagens. Em seguida, define-se o nível de
+dificuldade, o modo do \textit{timer} e o número de rodadas, e cada equipe é
+configurada. A Figura~\ref{fig:fluxo} apresenta o fluxo de uma jogada, e a
+Figura~\ref{fig:partida} mostra a tela da partida.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize\sffamily, minimum height=9mm, text width=2.0cm, fill=gray!8},
+  dec/.style={draw, diamond, aspect=2.1, align=center, font=\scriptsize\sffamily, inner sep=0.5pt, fill=gray!8},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[box] (dado) {Lançar o dado};
+  \node[box, right=of dado] (mov) {Escolher e mover um pino};
+  \node[dec, right=of mov] (seis) {Tirou 6?};
+  \node[box, right=of seis] (carta) {Puxar carta de história};
+  \node[box, below=8mm of carta] (ini) {Estimativa inicial};
+  \node[box, left=of ini] (imp) {Imprevisto revelado};
+  \node[box, left=of imp] (rev) {Estimativa revisada};
+  \node[box, left=of rev] (pts) {Pontuação e comparação};
+  \node[box, below=8mm of pts] (ext) {Casas extras para um pino};
+  \node[box, right=of ext] (prox) {Próxima equipe};
+  \node[box, right=of prox, text width=3.0cm] (resumo) {Fim da rodada: resumo das estimativas};
+  \draw[arr] (dado) -- (mov);
+  \draw[arr] (mov) -- (seis);
+  \draw[arr] (seis) -- node[above, font=\scriptsize]{não} (carta);
+  \draw[arr] (seis.north) -- ++(0,4mm) -| node[pos=0.25, above, font=\scriptsize]{sim (até 3 lançamentos)} (dado.north);
+  \draw[arr] (carta) -- (ini);
+  \draw[arr] (ini) -- (imp);
+  \draw[arr] (imp) -- (rev);
+  \draw[arr] (rev) -- (pts);
+  \draw[arr] (pts) -- (ext);
+  \draw[arr] (ext) -- (prox);
+  \draw[arr] (prox) -- (resumo);
+\end{tikzpicture}
+\caption{Fluxo de uma jogada no Estimation Arena}
+\label{fig:fluxo}
+\small Fonte: Elaborado pelos autores.
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig-partida.png}
+\caption{Tela da partida: tabuleiro 3D, dado, resultado e escolha do pino}
+\label{fig:partida}
+\small Fonte: Elaborado pelos autores.
+\end{figure}
+
+Na sua vez, a equipe lança o dado, cujo resultado é exibido na face superior e
+repetido em um selo numérico, e escolhe qual pino será movido. Depois do
+movimento, a equipe recebe uma carta de história e registra a estimativa
+inicial. Em seguida, o imprevisto é revelado e a equipe pode manter ou revisar
+a estimativa. Ao final, o jogo calcula a pontuação, compara a estimativa da
+equipe com a estimativa correta e concede casas extras proporcionais à
+precisão.
+
+\subsection{Modelo de Pontuação}
+
+Seja $S = (1, 2, 3, 5, 8, 13, 21)$ a escala de \textit{Story Points} e
+$p(x)$ a posição do valor $x$ em $S$. Sejam $e_i$ e $e_r$ as estimativas
+inicial e revisada da equipe, e $r_i$ e $r_f$ as referências antes e depois do
+imprevisto. O erro da estimativa revisada é medido em posições da escala:
+
+\begin{equation}
+d = \left| p(e_r) - p(r_f) \right|, \qquad d_i = \left| p(e_i) - p(r_f) \right|.
+\end{equation}
+
+Dessa forma, errar 8 por 13 e errar 3 por 5 representam o mesmo erro ($d = 1$),
+o que é coerente com a natureza relativa da escala. A pontuação da carta é
+dada por:
+
+\begin{equation}
+P = T_n\big(\min(d, 3)\big) + B_{ini} + B_{rev},
+\end{equation}
+
+\noindent em que $T_n$ é a tabela de precisão do nível $n$
+(Tabela~\ref{tab:pontuacao}); $B_{ini}$ é o bônus de leitura inicial,
+concedido quando $p(e_i) = p(r_i)$; e $B_{rev} = 3$ quando a equipe altera a
+estimativa e se aproxima da referência ($e_r \neq e_i$ e $d < d_i$) ou quando
+mantém uma estimativa que já estava correta ($e_r = e_i$ e $d_i = 0$). Além dos
+pontos, o acerto exato concede três casas extras e o erro de uma posição
+concede uma casa extra para um pino escolhido pela equipe.
+
+\begin{table}[!htb]
+\centering
+\caption{Pontuação de precisão e parâmetros por nível de dificuldade}
+\label{tab:pontuacao}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \textbf{Fácil} & \textbf{Médio} & \textbf{Difícil} \\
+\midrule
+Acerto exato ($d = 0$) & 10 & 10 & 12 \\
+Erro de 1 posição & 7 & 6 & 5 \\
+Erro de 2 posições & 4 & 2 & 0 \\
+Erro de 3 ou mais posições & 1 & 0 & 0 \\
+Bônus de leitura inicial ($B_{ini}$) & 2 & 2 & 3 \\
+Máximo por carta & 15 & 15 & 18 \\
+Histórias utilizadas & baixa e média & todas & todas \\
+Ajuda exibida na carta & faixa de SP & complexidade & nenhuma \\
+Casas que o pino capturado volta & 3 & 4 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Figura~\ref{fig:carta} mostra a carta de história após a pontuação. O
+quadro de resultado apresenta, lado a lado, a estimativa da equipe e a
+estimativa correta, antes e depois do imprevisto, e detalha cada componente
+da pontuação.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[height=0.62\textheight,keepaspectratio]{figuras/fig-carta.png}
+\caption{Carta de história com as fases de estimativa, o imprevisto e o resultado}
+\label{fig:carta}
+\small Fonte: Elaborado pelos autores.
+\end{figure}
+
+\subsection{Tabuleiro e Regras Inspiradas no Ludo}
+
+O tabuleiro segue a estrutura em cruz do Ludo, jogo derivado do Pachisi indiano
+\cite{parlett1999}, com uma grade de 15 por 15 casas, quatro bases coloridas,
+um percurso comum de 52 casas, um corredor final de cinco casas para cada
+equipe e um centro de chegada. Cada equipe possui quatro pinos, e cada pino
+percorre 56 casas até o centro. As principais regras são:
+
+\begin{itemize}
+  \item \textbf{Saída dos pinos:} quando a equipe não possui nenhum pino no
+  percurso, qualquer número no dado retira um pino da base; com um pino já no
+  percurso, os demais só saem com o número 6, como no Ludo tradicional.
+  \item \textbf{Novo lançamento:} ao tirar 6, a equipe lança o dado novamente,
+  até três lançamentos na mesma jogada.
+  \item \textbf{Casas especiais:} oito casas seguras, nas quais não há captura,
+  e quatro casas de imprevisto, que sorteiam efeitos relacionados ao cotidiano
+  ágil, como dívida técnica, \textit{pair programming}, retrospectiva produtiva
+  e \textit{bug} em produção.
+  \item \textbf{Captura:} ao parar na casa de um pino de outra equipe, fora das
+  casas seguras, a equipe ganha 2 pontos e o pino capturado recua um número de
+  casas definido pelo nível de dificuldade.
+  \item \textbf{Chegada ao centro:} cada pino que chega ao centro vale 10
+  pontos, e o primeiro pino de cada equipe libera o Desafio da
+  \textit{Sprint}, no qual a equipe seleciona histórias até a capacidade de 30
+  \textit{Story Points} e recebe $5 + \lfloor SP/3 \rfloor$ pontos, ou nenhum
+  ponto se a capacidade for excedida.
+\end{itemize}
+
+A movimentação no tabuleiro é intencionalmente secundária em relação à
+estimativa: as cartas concentram a maior parte dos pontos, e o tabuleiro
+introduz elementos de estratégia, como a escolha do pino e o risco de captura,
+que mantêm o interesse entre as jogadas.
+
+\subsection{Personagens, Personalização e Níveis}
+
+Cada equipe escolhe um entre quatro personagens modelados em 3D, cada um
+associado a um papel do Scrum e a uma vantagem própria
+(Figura~\ref{fig:personagens}): a Coruja (\textit{Scrum Master}) recebe um
+ponto adicional no bônus de revisão; a Raposa (Desenvolvedora) avança uma casa
+a mais em cada movimento com o dado; os pinos da Tartaruga (Testadora) não
+podem ser capturados; e a Abelha (\textit{Product Owner}) recebe três pontos
+adicionais no Desafio da \textit{Sprint}. Os pinos da equipe são miniaturas do
+personagem, com acessórios na cor escolhida.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\textwidth]{figuras/fig-personagens.png}
+\caption{Personagens do jogo e os papéis do Scrum associados}
+\label{fig:personagens}
+\small Fonte: Elaborado pelos autores.
+\end{figure}
+
+A personalização das equipes inclui nome, integrantes, foto, cor e personagem,
+sendo cor e personagem exclusivos entre as equipes
+(Figura~\ref{fig:personalizacao}). A foto e o nome da equipe aparecem na base
+correspondente do tabuleiro, no painel da jogada e nos rankings. Os três níveis
+de dificuldade (Tabela~\ref{tab:pontuacao}) alteram as histórias disponíveis,
+a ajuda exibida na carta, a tolerância ao erro e a penalidade de captura. O
+\textit{timer} de cinco minutos pode valer para a partida inteira ou para cada
+jogada; neste último caso, a equipe que excede o tempo não pontua na rodada.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[height=0.42\textheight,keepaspectratio]{figuras/fig-personalizacao.png}
+\caption{Configuração e personalização de uma equipe}
+\label{fig:personalizacao}
+\small Fonte: Elaborado pelos autores.
+\end{figure}
+
+\subsection{Retroalimentação e Ranking}
+
+Além do resultado de cada carta, o jogo apresenta, ao final de cada rodada, um
+resumo com os números obtidos no dado, a história recebida, a estimativa
+inicial e revisada de cada equipe, as estimativas corretas e os pontos obtidos
+(Figura~\ref{fig:resumo}). As estimativas são destacadas em verde no caso de
+acerto, em laranja no caso de erro de uma posição e em vermelho no caso de erro
+de duas ou mais posições. O histórico das rodadas permanece disponível durante a
+partida, e a tela final apresenta o pódio, a tabela de desempenho, com acertos
+exatos e distância média, e o histórico completo. Um ranking geral armazena os
+melhores resultados no dispositivo, o que permite comparar turmas e grupos.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig-resumo.png}
+\caption{Resumo da rodada com as estimativas de cada equipe e as estimativas corretas}
+\label{fig:resumo}
+\small Fonte: Elaborado pelos autores.
+\end{figure}
+
+
+\section{Resultados e Discussão}\label{sec:resultados}
+
+O resultado deste trabalho é um jogo funcional, publicado como página web e
+mantido em repositório público, que pode ser utilizado em sala de aula com um
+único computador e um projetor. A seguir, discutem-se os principais aspectos do
+jogo à luz dos objetivos de aprendizagem e das verificações realizadas.
+
+\textbf{Alinhamento aos objetivos de aprendizagem:} a dinâmica de cada carta
+reproduz as etapas centrais da estimativa ágil: a leitura da história, a
+estimativa inicial, a chegada de novas informações e a revisão. Ao separar o
+bônus de leitura inicial do bônus de revisão, o modelo de pontuação valoriza
+tanto a interpretação dos requisitos quanto a capacidade de adaptação a
+mudanças, princípio expresso no Manifesto Ágil \cite{beck2001manifesto}. A
+medição do erro em posições da escala reforça a compreensão de que os
+\textit{Story Points} são relativos e de que a incerteza cresce com o tamanho
+da história \cite{cohn2005agile}.
+
+\textbf{Retroalimentação e reflexão:} a comparação imediata entre a estimativa
+da equipe e a estimativa correta, somada ao resumo por rodada, transforma o
+erro em objeto de discussão. Diferentemente de uma pontuação isolada, o resumo
+permite que o docente conduza a conversa sobre por que determinada história
+exigia mais esforço, aproximando a atividade da discussão que ocorre no
+\textit{Planning Poker} \cite{grenning2002planning}. Esse aspecto é relevante
+diante da tendência ao otimismo observada em estimativas de estudantes
+\cite{mahnic2012using}.
+
+\textbf{Engajamento e elementos de jogo:} o tabuleiro em 3D, a personalização
+das equipes, os personagens e o ranking incorporam elementos de jogo
+reconhecidos na literatura de gamificação \cite{deterding2011}. A inspiração no
+Ludo reduz o tempo de aprendizagem das regras, pois parte de uma mecânica
+conhecida pela maioria dos estudantes. Ressalta-se, contudo, que os efeitos da
+gamificação dependem do contexto de aplicação \cite{hamari2014}, o que exige
+avaliação empírica.
+
+\textbf{Verificação técnica:} os testes automatizados simularam partidas
+completas com até quatro equipes e três rodadas, incluindo a saída dos pinos, o
+novo lançamento após o número 6, a escolha de pinos, as capturas, os resumos de
+rodada e a tela final, sem erros de execução. Também foram verificados, para
+cada valor de 1 a 6, a correspondência entre o resultado sorteado e a face
+superior do dado, a exibição em tela de celular sem rolagem horizontal e o
+funcionamento nos temas claro e escuro.
+
+\textbf{Limitações:} o jogo ainda não foi avaliado com estudantes, de modo que
+não há evidências empíricas sobre seus efeitos na aprendizagem. As estimativas
+de referência são convenções didáticas definidas pelos autores e podem ser
+questionadas pelos estudantes, o que, por outro lado, pode enriquecer a
+discussão. Além disso, o modo multijogador é local, em um único dispositivo, e o
+elemento de sorte do dado pode influenciar a posição no tabuleiro, embora a
+maior parte da pontuação dependa das estimativas.
+
+% Se o jogo for aplicado em sala de aula, inclua aqui uma subseção com o
+% perfil dos participantes, o procedimento e os resultados da avaliação
+% (por exemplo, com o questionário do modelo MEEGA+).
+
+
+\section{Considerações Finais}\label{sec:conclusao}
+
+Este artigo apresentou o Estimation Arena, um jogo de tabuleiro digital em 3D
+para o ensino de estimativas ágeis com \textit{Story Points}. O jogo integra a
+estimativa e a revisão de histórias de usuário à mecânica do Ludo, com um modelo
+de pontuação baseado na distância entre posições da escala, níveis de
+dificuldade, personagens associados a papéis do Scrum e retroalimentação por
+rodada que expõe as estimativas de cada equipe e as estimativas corretas.
+
+O desenvolvimento iterativo permitiu corrigir defeitos da versão inicial e
+incorporar, a cada ciclo, requisitos levantados pelos idealizadores da
+atividade, resultando em uma ferramenta funcional e de baixo custo de
+utilização, que requer apenas um navegador.
+
+Como trabalhos futuros, propõe-se aplicar o jogo em turmas de Engenharia de
+Software e avaliá-lo com o modelo MEEGA+ \cite{petri2017meega}, analisando a
+experiência dos jogadores e a aprendizagem percebida. Também se pretende
+ampliar o conjunto de histórias, permitir que o docente cadastre histórias e
+referências próprias e implementar um modo multijogador em rede, com ranking
+compartilhado entre os dispositivos.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}
